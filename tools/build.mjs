@@ -4,7 +4,7 @@
 // transparents, en thème sombre et clair : le texte du profil ne se sélectionne pas.
 // Seuls les widgets animés (bannière, texte tapé, streak, serpent) restent en direct.
 //
-// Usage : cd tools && npm install && npm run build   (il faut `gh` connecté et Chrome)
+// Usage : cd tools && npm install && npm run build   (il faut `gh` connecté, et Chrome ou Edge)
 // Pour publier, passer par publish.mjs : il épingle les images à leur commit (voir ce fichier).
 
 import { execFileSync } from 'node:child_process';
@@ -184,7 +184,8 @@ const pageHtml = (theme, blocks) => `<!doctype html><html><head><meta charset="u
 ${blocks.map((b) => `<article class="markdown-body${b.fit ? ' fit' : ''}" id="s-${b.id}">${b.html}</article>`).join('\n')}
 </body></html>`;
 
-const browser = await chromium.launch({ channel: 'chrome' });
+// Chrome s'il est installé, sinon Edge (toujours présent sur Windows).
+const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' }));
 const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: WIDTH + 40, height: 1200 } });
 const page = await context.newPage();
 
